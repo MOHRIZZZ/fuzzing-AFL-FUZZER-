@@ -1,16 +1,11 @@
 # My first fuzzing with AFL++
 
-I am learning fuzzing. These are notes from my first session, using GitHub Codespaces and the AFL++ Docker image.
+I am learning fuzzing and these are my notes from the first session. I used GitHub Codespaces and the AFL++ Docker image.
 
-## 1. A toy program with a planted bug
-`t.c` crashes only when the input starts with `bug!`. I gave AFL++ the input `aaaa` and it found `bug!` in a few seconds.
+First I tried a small program, `t.c`. It only crashes when the input starts with `bug!`. I gave AFL++ the input `aaaa` and it found `bug!` in a few seconds.
 
-## 2. A longer secret
-With a fifth letter (`bug!x`) it took a bit over a minute. Each nested `if` is new code, so AFL++ solves the secret one step at a time.
+Then I made the secret longer, `bug!x`. This time it took a bit over a minute. Every nested `if` is new code for AFL++, so it finds the secret one letter at a time.
 
-## 3. A real program: Xpdf 3.02
-I built it with AFL++ and started fuzzing `pdftotext`. No crash found yet.
+After that I tried a real program, Xpdf 3.02. I built it with AFL++ and started fuzzing `pdftotext`. No crash yet.
 
-## Next
-- Run Xpdf longer and analyse any crash
-- Check all letters in one `if` and see how AFL++ struggles
+Next I want to run Xpdf for longer and look at any crash I get. I also want to put all the letters in one `if` and see how much harder it is for AFL++.
