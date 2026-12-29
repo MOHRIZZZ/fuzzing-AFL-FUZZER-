@@ -20,8 +20,8 @@ static view A, B;
 static int check(const uint8_t *d, size_t n, int show) {
   int a = read_libzip(d, n, &A), b = read_minizip(d, n, &B);
   if (show) {
-    printf("libzip:  %s", a ? "" : "REJECTED"); if (a) for (int i = 0; i < A.n; i++) printf(" %s=%u:%s", A.e[i].name, A.e[i].size, A.e[i].head);
-    printf("\nminizip: %s", b ? "" : "REJECTED"); if (b) for (int i = 0; i < B.n; i++) printf(" %s=%u:%s", B.e[i].name, B.e[i].size, B.e[i].head);
+    printf("libzip:  %s", a ? "ACCEPT" : "REJECT"); if (a) for (int i = 0; i < A.n; i++) printf(" %s=%u:%s", A.e[i].name, A.e[i].size, A.e[i].head);
+    printf("\nminizip: %s", b ? "ACCEPT" : "REJECT"); if (b) for (int i = 0; i < B.n; i++) printf(" %s=%u:%s", B.e[i].name, B.e[i].size, B.e[i].head);
     puts("");
   }
   if (!a || !b) return 0;

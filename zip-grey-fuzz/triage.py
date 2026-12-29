@@ -7,15 +7,17 @@ if not crashes:
 groups = {}
 for f in crashes:
     out = subprocess.run(['./zipdiff-grey', f], capture_output=True, text=True).stdout.splitlines()
-    lz = next((l[8:].strip() for l in out if l.startswith('libzip:')), '')
-    mz = next((l[8:].strip() for l in out if l.startswith('minizip:')), '')
-    # key = just the file names each side saw, so same shape groups together
-    key = (' '.join(sorted(w.split('=')[0] for w in lz.split())) or 'REJECTED',
-           ' '.join(sorted(w.split('=')[0] for w in mz.split())) or 'REJECTED')
+    def side(p):
+        l = next((x[8:].strip() for x in out if x.startswith(p)), 'REJECT')
+        parts = l.split()
+        status = parts[0] if parts else 'REJECT'   # ACCEPT or REJECT
+        names = ' '.join(sorted(w.split('=')[0] for w in parts[1:]))
+        return f'{status}: {names}' if names else f'{status}: (0 files)'
+    key = (side('libzip:'), side('minizip:'))
     groups.setdefault(key, []).append(f)
 print(f'{len(crashes)} crash files, {len(groups)} distinct kinds\n')
 for i, (k, fs) in enumerate(sorted(groups.items(), key=lambda x: -len(x[1])), 1):
     print(f'KIND {i}  ({len(fs)} files)')
-    print(f'   libzip saw : {k[0]}')
-    print(f'   minizip saw: {k[1]}')
+    print(f'   libzip : {k[0]}')
+    print(f'   minizip: {k[1]}')
     print(f'   example    : {fs[0]}\n')
