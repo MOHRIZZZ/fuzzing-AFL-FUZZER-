@@ -1,0 +1,6 @@
+src/
+b/
+out/
+seeds/
+zipdiff-grey
+*.o
