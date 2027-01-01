@@ -1,0 +1,31 @@
+201 disagreements
+
+  37  A3 filename-confusion, C1/C3 entry-count, C3 count-confusion
+  27  A2 size/content-confusion
+  25  A2 size/content-confusion, A3 filename-confusion
+  16  A3 filename-confusion, C3 count-confusion
+  13  A3 filename-confusion
+  13  A3 filename-confusion, C1/C3 entry-count
+  12  C1/C3 entry-count, C3 count-confusion
+   9  A3 filename-confusion, C1/C3 entry-count, C2 multiple-EOCDR, C3 count-confusion
+   7  A2 size/content-confusion, A3 filename-confusion, C3 count-confusion
+   6  A2 size/content-confusion, C3 count-confusion
+   6  C1/C3 entry-count
+   5  A2 size/content-confusion, A3 filename-confusion, C2 multiple-EOCDR
+   5  A2 size/content-confusion, A3 filename-confusion, C2 multiple-EOCDR, C3 count-confusion
+   3  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count
+   3  A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count
+   2  A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count, C3 count-confusion
+   2  A3 filename-confusion, B1 duplicate-name, C3 count-confusion
+   1  A4 directory
+   1  A2 size/content-confusion, B1 duplicate-name, C1/C3 entry-count
+   1  C1/C3 entry-count, C2 multiple-EOCDR, C3 count-confusion
+   1  A3 filename-confusion, B1 duplicate-name, C2 multiple-EOCDR, C3 count-confusion
+   1  A3 filename-confusion, B1 duplicate-name
+   1  A3 filename-confusion, A4 directory
+   1  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C2 multiple-EOCDR
+   1  A3 filename-confusion, A4 directory, C1/C3 entry-count, C3 count-confusion
+   1  A3 filename-confusion, C1/C3 entry-count, C2 multiple-EOCDR
+   1  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C2 multiple-EOCDR, C3 count-confusion
+
+=== UNKNOWN candidates (accepters differ, no known cause): 0 ===

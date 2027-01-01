@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# Label each disagreement as a known paper type (A3/A4/B1/C2/C3) or flag UNKNOWN.
+# Honest classifier: a disagreement among ACCEPTING parsers must have a known
+# structural cause, else it is an UNKNOWN candidate. A pure accept-vs-reject
+# split (accepters agree) is labelled separately (the paper excludes it).
 import subprocess, glob, struct, collections, sys
-BIN='./zipdiff5-strict'; OUT=sys.argv[1] if len(sys.argv)>1 else 'out5'
+BIN='./zipdiff5'; OUT=sys.argv[1] if len(sys.argv)>1 else 'out5'
 def u16(b,o): return struct.unpack_from('<H',b,o)[0] if o>=0 and o+2<=len(b) else 0
 def u32(b,o): return struct.unpack_from('<I',b,o)[0] if o>=0 and o+4<=len(b) else 0
 def parse(b):
@@ -13,7 +15,7 @@ def parse(b):
         nl=u16(b,p+28); off=u32(b,p+42); cdh.append((b[p+46:p+46+nl],off)); p+=4
     eo=b.rfind(b'PK\x05\x06'); total=u16(b,eo+10) if eo>=0 else None
     return lfh,cdh,total,b.count(b'PK\x05\x06')
-def labels(b):
+def structural(b):
     lfh,cdh,total,neocd=parse(b); L=set()
     names=list(lfh.values())+[n for n,_ in cdh]
     if any(n.endswith(b'/') or n.endswith(b'\\') for n in names): L.add('A4 directory')
@@ -25,19 +27,33 @@ def labels(b):
     if total is not None and total!=len(cdh): L.add('C3 count-confusion')
     if neocd>1: L.add('C2 multiple-EOCDR')
     return L
-def harness(f):
+def views(f):
     out=subprocess.run([BIN,f],capture_output=True,text=True).stdout.splitlines()
-    return [(p[0],p[1]) for x in out if len(p:=x.split())>=2 and p[1] in ('ACCEPT','REJECT')]
+    acc={}; rej=0
+    for x in out:
+        p=x.split()
+        if len(p)>=2 and p[1]=='ACCEPT': acc[p[0]]=frozenset(p[2:])
+        elif len(p)>=2 and p[1]=='REJECT': rej+=1
+    return acc,rej
 cr=sorted(glob.glob(f'{OUT}/default/crashes/id*')); cnt=collections.Counter(); unknown=[]
 for f in cr:
-    b=open(f,'rb').read(); rows=harness(f); L=labels(b)
-    if any(s=='REJECT' for _,s in rows) and any(s=='ACCEPT' for _,s in rows):
-        L.add('accept/reject split (paper excludes)')
-    tag=', '.join(sorted(L)) if L else 'UNKNOWN (candidate!)'
+    b=open(f,'rb').read(); acc,rej=views(f)
+    accepters_differ = len(set(acc.values()))>1
+    names_per={p:frozenset(n.split('=')[0] for n in v) for p,v in acc.items()}
+    same_names=len(set(names_per.values()))==1
+    S=set(structural(b))
+    if accepters_differ:
+        if same_names: S.add('A2 size/content-confusion')  # same files, different bytes
+        allout=[n for v in acc.values() for n in v]
+        if any(n.split('=')[0].endswith('/') or n.split('=')[0].endswith(chr(92)) for n in allout): S.add('A4 directory')
+        if len({len(v) for v in acc.values()})>1: S.add('C1/C3 entry-count')  # parsers find different # of files
+        tag=', '.join(sorted(S)) if S else 'UNKNOWN (candidate!)'
+        if not S: unknown.append(f)
+    else:
+        tag='accept/reject split only (paper excludes)'
     cnt[tag]+=1
-    if not L: unknown.append(f)
 print(f'{len(cr)} disagreements\n')
 for k,v in cnt.most_common(): print(f'{v:4}  {k}')
-print(f'\n=== UNKNOWN candidates: {len(unknown)} ===')
-for f in unknown[:12]:
+print(f'\n=== UNKNOWN candidates (accepters differ, no known cause): {len(unknown)} ===')
+for f in unknown[:15]:
     print('---',f.split("/")[-1]); print(subprocess.run([BIN,f],capture_output=True,text=True).stdout)

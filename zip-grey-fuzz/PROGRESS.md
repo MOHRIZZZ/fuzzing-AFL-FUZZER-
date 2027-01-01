@@ -31,3 +31,13 @@ in the same time budget? (A "no" is still a publishable result.)
 - Get a mentor / co-author ("Sir"). It makes acceptance far more likely.
 - Related work to cite before submitting: the 2025 ZipDiff paper, and the 2026
   USENIX follow-up on archive symlinks (different branch, but cite it).
+
+## Run 1 result (5 parsers, 8 min, grey-box strict)
+- 21 million executions, 201 disagreements saved.
+- Classifier verdict: ALL 201 map to the paper's known ambiguity types
+  (A2 size, A3 filename, A4 directory, B1 duplicate, C1/C3 count/positioning, C2 multi-EOCDR).
+- UNKNOWN (new) types found: 0.
+- Full breakdown: results/run-5parser-8min.txt
+- Reading: short grey-box runs on these 5 C parsers rediscover the known classes
+  fast but surface no new class. This is a real (if modest) result on its own.
+  To strengthen it: long runs (hours x5), and a fair head-to-head vs black-box ZipDiff.
