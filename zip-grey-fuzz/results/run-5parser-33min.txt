@@ -1,0 +1,37 @@
+223 disagreements
+
+  46  A2 size/content-confusion, A3 filename-confusion
+  21  A2 size/content-confusion
+  17  A3 filename-confusion
+  15  A3 filename-confusion, C3 count-confusion
+  14  A3 filename-confusion, C1/C3 entry-count, C3 count-confusion
+  13  A2 size/content-confusion, A3 filename-confusion, C3 count-confusion
+   7  A3 filename-confusion, C1/C3 entry-count
+   7  A3 filename-confusion, C1/C3 entry-count, C2 multiple-EOCDR, C3 count-confusion
+   7  A2 size/content-confusion, A3 filename-confusion, C2 multiple-EOCDR
+   7  A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count, C2 multiple-EOCDR, C3 count-confusion
+   6  A2 size/content-confusion, A3 filename-confusion, C2 multiple-EOCDR, C3 count-confusion
+   5  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count
+   5  A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count, C3 count-confusion
+   4  C1/C3 entry-count, C3 count-confusion
+   4  A2 size/content-confusion, C3 count-confusion
+   4  A3 filename-confusion, B1 duplicate-name, C3 count-confusion
+   4  A3 filename-confusion, C1/C3 entry-count, C2 multiple-EOCDR
+   4  A3 filename-confusion, C2 multiple-EOCDR, C3 count-confusion
+   4  A3 filename-confusion, B1 duplicate-name
+   4  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C3 count-confusion
+   3  accept/reject split only (paper excludes)
+   3  C1/C3 entry-count
+   3  A3 filename-confusion, B1 duplicate-name, C2 multiple-EOCDR, C3 count-confusion
+   3  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C2 multiple-EOCDR, C3 count-confusion
+   2  A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count
+   2  A3 filename-confusion, C2 multiple-EOCDR
+   2  A2 size/content-confusion, A3 filename-confusion, B1 duplicate-name, C1/C3 entry-count, C3 count-confusion
+   2  A2 size/content-confusion, C2 multiple-EOCDR, C3 count-confusion
+   1  A4 directory
+   1  C1/C3 entry-count, C2 multiple-EOCDR, C3 count-confusion
+   1  A3 filename-confusion, A4 directory
+   1  A3 filename-confusion, A4 directory, C1/C3 entry-count, C3 count-confusion
+   1  A2 size/content-confusion, C2 multiple-EOCDR
+
+=== UNKNOWN candidates (accepters differ, no known cause): 0 ===

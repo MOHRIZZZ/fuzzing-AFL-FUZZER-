@@ -41,3 +41,14 @@ in the same time budget? (A "no" is still a publishable result.)
 - Reading: short grey-box runs on these 5 C parsers rediscover the known classes
   fast but surface no new class. This is a real (if modest) result on its own.
   To strengthen it: long runs (hours x5), and a fair head-to-head vs black-box ZipDiff.
+
+## Run 2 result (same 5 parsers, resumed to ~33 min total)
+- 48 million executions total, 223 disagreements.
+- Classifier verdict: still ALL known types, UNKNOWN (new) = 0.
+- So a longer run did not surface a new class either. Evidence is pointing to:
+  "grey-box on these 5 C parsers rediscovers the known ambiguity classes and
+  finds no new class." That is a legitimate (if negative) result.
+- To turn this into a paper it now needs the FAIR COMPARISON, not more of the same:
+  run grey-box vs a black-box baseline for equal time, 5 repeats each, and compare
+  how fast / how many distinct known classes each reaches. That measured difference
+  is the actual contribution.
