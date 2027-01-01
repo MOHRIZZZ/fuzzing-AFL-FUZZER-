@@ -1,6 +1,12 @@
 src/
 b/
-out/
+bla/
+bmzng/
+bzzip/
+out*/
 seeds/
-zipdiff-grey
+seeds2/
+seeds5/
+zipdiff*
+!zipdiff*.c
 *.o

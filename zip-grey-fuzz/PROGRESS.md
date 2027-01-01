@@ -1,0 +1,33 @@
+# Project state and next steps
+
+## The research question
+Does a grey-box (coverage-guided) differential fuzzer find ZIP parsing
+disagreements faster, or find more of them, than the paper's black-box ZipDiff,
+in the same time budget? (A "no" is still a publishable result.)
+
+## What is built and working
+- 5 instrumented C parsers: libzip, minizip, libarchive, minizip-ng, zziplib.
+- `main5.c` harness; `zipdiff5` (any disagreement) and `zipdiff5-strict`
+  (all accepting parsers must be non-empty).
+- `classify.py`: labels each disagreement as a known paper type or UNKNOWN.
+- Tested on a small cloud machine; RAM use is tiny. No 128 GB needed.
+
+## Findings so far (honest)
+- 2 similar parsers (libzip+minizip): only the trivial "empty archive" gap.
+- 3 parsers (added libarchive): ~52 disagreements in 8 min, but all known types
+  (verified one by hand: filename stored twice, LFH vs CDH -> paper type A3).
+- 5 parsers: run in progress at last save.
+- No new ambiguity type found yet. This is normal; easy gaps come first.
+
+## Next steps
+1. Long runs (hours, repeated 5x) and read only the UNKNOWN candidates.
+2. Tighten the harness / classifier so known types are filtered automatically.
+3. Measure grey-box vs black-box fairly (same time, several runs, statistics).
+4. Only if a real gap appears: find a real app it fools, report privately, ask CVE.
+
+## Practical
+- Target venue: a workshop (USENIX WOOT / FUZZING) or a Q1 journal
+  (Computers & Security, Empirical Software Engineering). Not main USENIX/S&P for a first paper.
+- Get a mentor / co-author ("Sir"). It makes acceptance far more likely.
+- Related work to cite before submitting: the 2025 ZipDiff paper, and the 2026
+  USENIX follow-up on archive symlinks (different branch, but cite it).

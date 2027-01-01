@@ -1,54 +1,54 @@
 # Grey-box differential fuzzing of ZIP parsers
 
-This is a small experiment. It gives the same ZIP file to two C libraries,
-libzip and minizip, and looks for files that both libraries open but read
-differently. When that happens it is a parsing gap, the kind that can be
-abused to hide content from one program while another program sees it.
+This experiment gives the **same ZIP file** to several C libraries that open ZIP
+archives, and looks for files that two or more of them **accept but read
+differently**. A difference like that is the root of real attacks: one program
+(say an antivirus) sees safe content, another (the unpacker) sees something else.
 
-The USENIX Security 2025 paper "My ZIP isn't your ZIP" studied these gaps
-with black-box fuzzing. In its limitation section the authors note that a
-coverage-guided (grey-box) fuzzer might reach more cases. This project tries
-that: it builds both libraries with AFL++ instrumentation so the fuzzer can
-see which code runs and steer toward new paths.
+The USENIX Security 2025 paper "My ZIP isn't your ZIP" studied these gaps with a
+**black-box** fuzzer (it only looked at parser outputs). In its limitations it
+notes a coverage-guided (**grey-box**) fuzzer might reach more cases. This project
+tests that idea: every library is built with AFL++ instrumentation, so the fuzzer
+sees which code runs and steers toward new paths.
 
-## What is in here
+## The parsers (all C, so AFL++ can instrument them)
+1. libzip
+2. minizip (zlib contrib)
+3. libarchive (used by macOS Archive Utility, CMake, bsdtar)
+4. minizip-ng
+5. zziplib (mmapped reader)
 
-- `main.c` runs one ZIP through both libraries and compares the files they extract.
-  It calls abort() when they both accept the file but disagree, so AFL++ records it.
-- `r_libzip.c`, `r_minizip.c` are the two readers, each a thin wrapper.
-- `view.h` is the shared data structure.
-- `setup.sh` installs AFL++ and fetches the two libraries.
-- `build.sh` builds everything with afl-clang-fast.
-- `seeds.py` writes a few valid ZIP files to start from.
-- `zip.dict` is a list of ZIP magic bytes to help the fuzzer.
-- `triage.py` groups the saved crashes so duplicates are shown once.
+## How it works
+- `main5.c` runs one ZIP through all 5 libraries and compares what they extract.
+  It calls abort() when 2+ accept the file but disagree, so AFL++ saves it.
+- `zipdiff5` fires on any disagreement. `zipdiff5-strict` only fires when every
+  accepting parser extracted at least one file (it ignores the easy
+  "one side sees an empty archive" case, to hunt the harder content gaps).
+- `classify.py` labels each saved disagreement as a known paper type
+  (A3 filename confusion, A4 directory, B1 duplicate name, C2/C3 positioning),
+  or flags it **UNKNOWN** — those are the ones worth investigating.
 
-Tested versions: libzip cec7f0b, zlib v1.3.1.
-
-## How to run (GitHub Codespaces or any Linux)
-
+## Run it (GitHub Codespaces or any Linux)
 ```
-sh setup.sh        # once
-sh build.sh        # builds ./zipdiff-grey
-python3 seeds.py   # makes the seeds folder
-afl-fuzz -i seeds -o out -x zip.dict -m none -- ./zipdiff-grey
+sh setup.sh        # once: installs AFL++, clones the 5 libraries
+sh build.sh        # builds zipdiff5 and zipdiff5-strict
+python3 seeds.py   # makes starting ZIPs
+afl-fuzz -i seeds -o out -x zip.dict -m none -- ./zipdiff5-strict
 ```
-
-Leave it running. The line "saved crashes" on the AFL++ screen counts the
-disagreements found so far. Codespaces stops when idle, so restart the same
-afl-fuzz command with `-i -` in place of `-i seeds` to continue:
-
+Leave it running; watch "saved crashes". To continue after Codespaces times out:
 ```
-afl-fuzz -i - -o out -x zip.dict -m none -- ./zipdiff-grey
+afl-fuzz -i - -o out -x zip.dict -m none -- ./zipdiff5-strict
 ```
 
-## Looking at what it found
-
+## Look at what it found
 ```
-python3 triage.py                 # group the crashes
-./zipdiff-grey out/default/crashes/id:000000*   # show one in detail
+python3 classify.py out          # group by known type, list UNKNOWN candidates
+./zipdiff5 out/default/crashes/id:000000*   # show one in detail
 ```
 
-For each saved ZIP, check whether the disagreement is already one of the 14
-types in the paper, or something not listed. Report anything that looks like
-a real security gap to the library privately before writing about it.
+## Status (honest)
+The infrastructure works: 5 instrumented parsers, a strict harness, and a
+classifier. Early runs found many disagreements, but so far **all map to the
+paper's known ambiguity types** (mostly A3 filename confusion). No new type yet.
+The goal now is long runs + the classifier surfacing anything it cannot label.
+See PROGRESS.md for the full state and next steps.
