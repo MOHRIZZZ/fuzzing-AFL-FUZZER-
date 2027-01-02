@@ -52,3 +52,30 @@ in the same time budget? (A "no" is still a publishable result.)
   run grey-box vs a black-box baseline for equal time, 5 repeats each, and compare
   how fast / how many distinct known classes each reaches. That measured difference
   is the actual contribution.
+
+## The fair comparison (grey-box vs black-box)
+Goal: same harness, same seeds, same time; the ONLY difference is coverage feedback.
+- Grey-box: afl-fuzz normal (coverage ON).
+- Black-box: afl-fuzz -n (coverage OFF, blind random mutation).
+- Both use zipdiff5f-strict (fork mode + 300ms per-run watchdog so a looping
+  parser can never stall the fuzzer) and the same seeds_fair corpus.
+- run_compare.sh runs 3 repeats of each side; compare.py reports, per run,
+  raw crashes, DISTINCT disagreement signatures (dedup), and distinct known classes.
+- Why distinct, not raw: black-box can't dedup (no coverage), so it saves many
+  copies of the same shallow bug. Raw count flatters it; diversity is the honest metric.
+
+## Pilot result (1 run each, not yet the 3-rep average)
+| metric | black-box | grey-box |
+|---|---|---|
+| raw crashes | 438 | 103 |
+| distinct disagreements | 31 | 67 |
+| ambiguity classes reached | 4 (A2,A3,C2,C3) | 7 (all, incl. A4,B1,C1/C3) |
+Reading: black-box makes MORE raw crashes but they collapse to a few easy types;
+grey-box finds ~2x more DISTINCT disagreements and reaches EVERY class, including
+the rarer ones black-box missed. Contribution = "coverage buys diversity, not volume."
+A 3-repeat equal-time (8 min) run is in progress to confirm this holds.
+
+## Known issue handled
+One of the 5 C parsers infinite-loops on some malformed ZIPs (a real DoS in its
+own right). The watchdog (300ms/run) stops it from stalling the fuzzer. Worth
+isolating later: which parser, which input -> possible separate bug report.

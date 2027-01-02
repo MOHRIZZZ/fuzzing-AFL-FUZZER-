@@ -24,3 +24,8 @@ LIBS="b/lib/libzip.a $LA bmzng/libminizip-ng.a bzzip/zzip/libzzipmmapped.a bzzip
 $CC b/main5.o  b/r1.o b/r2.o b/r3.o b/r4.o b/r5.o b/unzip.o b/ioapi.o $LIBS -o zipdiff5
 $CC b/main5s.o b/r1.o b/r2.o b/r3.o b/r4.o b/r5.o b/unzip.o b/ioapi.o $LIBS -o zipdiff5-strict
 echo "built zipdiff5 and zipdiff5-strict (5 parsers)"
+
+# Fork-mode harness with a per-run watchdog (reliable; used for the grey-vs-black comparison).
+$CC -O2 -DBOTH_NONEMPTY -c main5f.c -o b/main5fs.o
+$CC b/main5fs.o b/r1.o b/r2.o b/r3.o b/r4.o b/r5.o b/unzip.o b/ioapi.o $LIBS -o zipdiff5f-strict
+echo "built zipdiff5f-strict (fork mode + watchdog)"
