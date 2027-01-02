@@ -100,3 +100,15 @@ Honest averages (3 reps each):
   CLASS diversity, not volume.
 - To firm it up: equalize by EXECUTIONS not time; dedup both sides with one common
   signature; >=5 repeats; longer budgets. See results/compare-3rep-8min.txt.
+
+## Real-bug hunt, attempt 1 (honest)
+- Corrected an earlier over-claim: the overnight "freeze" was NOT a confirmed
+  library bug. Tested 800 saved inputs against all 5 parsers individually:
+  zero crashes, zero freezes. No reproducible bug there.
+- Fuzzed zziplib ALONE with AddressSanitizer, 25 min: 0 crashes, 0 hangs.
+  Coverage was modest (simple mmapped-API harness), so not exhaustive, but
+  nothing surfaced.
+- Reality: the big libs (libzip, libarchive) are fuzzed nonstop by OSS-Fuzz, so
+  a fresh CVE there is unlikely. A real bug hunt = longer runs, better-coverage
+  harnesses per library, ASan, many hours. Possible but a gamble.
+- Solid deliverable remains the honest grey-vs-black comparison (class diversity).
