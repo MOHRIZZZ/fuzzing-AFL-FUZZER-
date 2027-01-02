@@ -79,3 +79,24 @@ A 3-repeat equal-time (8 min) run is in progress to confirm this holds.
 One of the 5 C parsers infinite-loops on some malformed ZIPs (a real DoS in its
 own right). The watchdog (300ms/run) stops it from stalling the fuzzer. Worth
 isolating later: which parser, which input -> possible separate bug report.
+
+## 3-repeat equal-time result (CORRECTS the pilot above)
+The pilot's clean "grey finds 2x more distinct" did NOT fully hold at 8 min x3.
+Honest averages (3 reps each):
+| metric | black-box | grey-box | fair? |
+|---|---|---|---|
+| executions in 8 min | ~0.41M | ~1.6M | (grey ran more) |
+| raw crashes saved | 2415 | 115 | NO - save policy differs |
+| distinct signatures | 153 | 86 | NO - save policy differs |
+| distinct ambiguity CLASSES | 4.7 | 6.7 | YES - semantic |
+- Black saves every crash (no coverage dedup) -> huge raw/sig counts; grey's
+  coverage mode only saves new-coverage crashes -> small counts. So count metrics
+  are confounded by tool policy, not capability.
+- The unbiased metric (how many ambiguity CLASSES get exercised) favors grey
+  consistently: 6.7 vs 4.7, and grey hit B1 (duplicate-name) in all 3 runs while
+  black hit it in none.
+- Defensible paper claim (narrow, honest): for shallow ZIP-parser disagreements
+  black-box is already strong (matches the paper); coverage's benefit is broader
+  CLASS diversity, not volume.
+- To firm it up: equalize by EXECUTIONS not time; dedup both sides with one common
+  signature; >=5 repeats; longer budgets. See results/compare-3rep-8min.txt.

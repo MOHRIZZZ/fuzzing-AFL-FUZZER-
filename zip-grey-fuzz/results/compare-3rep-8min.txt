@@ -1,0 +1,39 @@
+Fair comparison: grey-box (coverage ON) vs black-box (afl -n, coverage OFF)
+Same harness (zipdiff5f-strict, fork+watchdog), same seeds_fair, 3 reps x 8 min each.
+
+PER RUN
+cmp/black_1    raw=2274  distinct_sigs= 145  distinct_classes=5 ['A2', 'A3', 'A4', 'C2', 'C3']
+cmp/black_2    raw=2402  distinct_sigs= 146  distinct_classes=4 ['A2', 'A3', 'C2', 'C3']
+cmp/black_3    raw=2568  distinct_sigs= 167  distinct_classes=5 ['A2', 'A3', 'C1/C3', 'C2', 'C3']
+cmp/grey_1     raw= 127  distinct_sigs=  94  distinct_classes=7 ['A2', 'A3', 'A4', 'B1', 'C1/C3', 'C2', 'C3']
+cmp/grey_2     raw= 103  distinct_sigs=  71  distinct_classes=6 ['A2', 'A3', 'B1', 'C1/C3', 'C2', 'C3']
+cmp/grey_3     raw= 114  distinct_sigs=  93  distinct_classes=7 ['A2', 'A3', 'A4', 'B1', 'C1/C3', 'C2', 'C3']
+
+=== AVERAGES over repeats ===
+black  avg_raw=2414.7  avg_distinct_sigs=152.7  avg_distinct_classes=4.7  union=['A2', 'A3', 'A4', 'C1/C3', 'C2', 'C3']
+grey   avg_raw= 114.7  avg_distinct_sigs= 86.0  avg_distinct_classes=6.7  union=['A2', 'A3', 'A4', 'B1', 'C1/C3', 'C2', 'C3']
+
+EXECUTIONS in the 8 minutes (the confound):
+  grey : ~1.60M, 1.66M, 1.66M execs   -> saved 127,103,114 crashes
+  black: ~0.41M each                  -> saved 2274,2402,2568 crashes
+
+HONEST READING
+- Grey ran ~4x MORE executions but SAVED ~20x FEWER crashes. Reason: AFL in
+  coverage mode only saves a crash that hits NEW coverage (it dedups); black
+  (-n) has no coverage so it saves EVERY crash. So "raw crashes" and even
+  "distinct signatures" are dominated by each tool's save policy, not by
+  capability. Those two metrics are NOT a fair head-to-head.
+- The metric NOT biased by save policy is how many distinct ambiguity CLASSES
+  each mode exercises. There grey wins consistently: 6.7 vs 4.7 on average,
+  reaching ALL 7 including B1 (duplicate-name), which black NEVER hit in any of
+  3 runs; grey also hits A4 and C1/C3 more reliably.
+- So the defensible claim is narrow and honest: for these SHALLOW ZIP-parser
+  disagreements, blind black-box is already very strong (matches the paper's
+  black-box ZipDiff); coverage guidance's measurable benefit is broader CLASS
+  diversity, not higher volume.
+
+LIMITATIONS / NEXT
+- Equalize by EXECUTIONS, not wall-clock, to remove the exec-rate confound.
+- Dedup BOTH sides by one common method (e.g. our classifier signature) instead
+  of trusting each tool's own saved-crash set.
+- More repeats (>=5) and longer budgets for statistical weight (Boehme-style).
