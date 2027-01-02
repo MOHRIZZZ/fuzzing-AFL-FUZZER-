@@ -1,0 +1,42 @@
+ASan memory-safety bug hunt (single-parser harness, AddressSanitizer on)
+========================================================================
+Goal: find a real memory-safety bug (heap overflow, use-after-free, etc.)
+in one ZIP library, reproducibly. Not differential disagreement -- an
+actual crash the sanitizer catches.
+
+Setup
+-----
+- Harness: hz.c, one library per binary, reads a ZIP on stdin, parses once.
+- Build: afl-clang-fast + AFL_USE_ASAN=1 (ASan instrumentation).
+- Corpus (zseeds2): seeds_fair (42 valid zips) + seeds/*.zip
+  + 60 shuffled samples from an earlier differential queue = 106 seeds.
+- afl-fuzz -m none -t 1000 -x zip.dict, single core each.
+- ASAN_OPTIONS=abort_on_error=1:detect_leaks=0:symbolize=0
+
+Runs
+----
+zziplib  (hz_zziplib): run_time 5349 s (~89 min), execs 10,919,280,
+         exec/s 2041, queue/corpus 224, stability 100%,
+         crashes 0, hangs 0.
+minizip  (hz_minizip): run_time 5349 s (~89 min), execs 10,380,721,
+         exec/s 1941, queue/corpus 236, stability 100% (52 queue cycles),
+         crashes 0, hangs 0.
+
+Earlier shorter runs (same setup): zziplib 25 min -> 0/0;
+minizip 25 min 2.73M execs -> 0/0.
+
+Result
+------
+No memory-safety bug found in zziplib or minizip under ASan at this
+scale (~90 min, ~10M execs each). This is an HONEST NEGATIVE: it does
+not prove the libraries are bug-free, only that this corpus + this
+budget did not trigger one. These are mature, widely-fuzzed libraries
+(libzip/minizip/libarchive are in OSS-Fuzz), so easy memory bugs are
+already gone.
+
+Next options if bug-hunting continues:
+- Much longer budget (days) and/or many parallel cores.
+- Target genuinely less-fuzzed code: Info-ZIP UnZip, older minizip forks,
+  miniz edge paths, language bindings.
+- The real contribution of this project stays the DIFFERENTIAL result
+  (parsers disagree on the same file), which is reproducible today.

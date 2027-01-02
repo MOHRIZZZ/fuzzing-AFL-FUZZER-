@@ -112,3 +112,13 @@ Honest averages (3 reps each):
   a fresh CVE there is unlikely. A real bug hunt = longer runs, better-coverage
   harnesses per library, ASan, many hours. Possible but a gamble.
 - Solid deliverable remains the honest grey-vs-black comparison (class diversity).
+
+## Bug hunt (ASan) -- honest negative
+Ran AddressSanitizer fuzzing on single parsers to look for a real
+memory-safety crash (not just a disagreement):
+- zziplib: ~90 min, ~10.9M execs -> 0 crashes, 0 hangs.
+- minizip: ~90 min, ~10.4M execs -> 0 crashes, 0 hangs.
+No memory bug found at this budget. These libs are already in OSS-Fuzz,
+so the easy bugs are gone. Details: results/bughunt_asan.txt.
+The project's real result remains the DIFFERENTIAL one (parsers disagree
+on identical input), which reproduces today.
