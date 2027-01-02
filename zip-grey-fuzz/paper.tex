@@ -1,0 +1,143 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.75in,columnsep=0.33in]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{1em}
+\pagestyle{plain}
+
+\title{\vspace{-1.2em}\textbf{\Large Coverage-Guided Differential Fuzzing of ZIP Parsers:\\[2pt]
+Does Coverage Buy More Disagreements, or More Kinds?}}
+\author{\textit{Author Name}\\ \textit{Affiliation}\\ \small \texttt{(working draft)}
+\and \textit{Advisor Name}\\ \textit{Affiliation}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+ZIP files are parsed by many independent libraries, and those libraries do not
+always agree on what a file contains. Such \emph{semantic gaps} have real
+security impact: one program (e.g.\ a scanner) may see safe content while
+another (the extractor) sees something else. Prior work (ZipDiff, USENIX
+Security~2025) catalogued these gaps with a \emph{black-box} differential
+fuzzer and suggested a coverage-guided (\emph{grey-box}) fuzzer as future work.
+We build a grey-box differential fuzzer over five C ZIP libraries and run a
+controlled comparison against a black-box baseline using the same harness,
+seeds, and time budget. Grey-box fuzzing does \emph{not} yield more
+disagreements for this shallow-bug domain---black-box saves far
+more---but grey-box reaches a \emph{wider variety} of known ambiguity classes,
+consistently including rarer ones that black-box misses. For ZIP parser
+disagreements, coverage guidance buys \emph{diversity of bug types}, not raw
+volume.
+\end{abstract}
+
+\section{Introduction}
+Archive formats are parsed by many tools, and disagreements between parsers
+enable scanner/AV bypass, path confusion, and inconsistent extraction. ZipDiff
+catalogued 14 ambiguity types using black-box differential fuzzing and noted
+that coverage guidance might reach more cases but did not evaluate it. We ask a
+focused question: \emph{does coverage guidance help for differential fuzzing of
+ZIP parsers, and on what metric?} Our contributions are: (1)~a grey-box
+differential harness over five instrumented C ZIP libraries; (2)~a controlled
+grey-box vs black-box comparison holding harness, seeds, and time fixed;
+(3)~an automatic classifier that maps each disagreement to a known ambiguity
+class and serves as a save-policy-independent metric; and (4)~an honest,
+reproducible artifact with a negative-leaning but informative result.
+
+\section{Background}
+A ZIP archive stores each member with a local file header, repeats its metadata
+in a central directory, and ends with an end-of-central-directory record
+(with ZIP64 extensions). ZipDiff groups disagreements into classes such as
+A2~(file-size confusion), A3~(filename confusion), A4~(fake directory),
+B1~(duplicate name), C1/C3~(count/positioning), and C2~(multiple EOCD). A
+black-box fuzzer mutates inputs blindly; a grey-box fuzzer (e.g.\ AFL++) uses
+code-coverage feedback to steer mutation toward new paths.
+
+\section{Method}
+We build five C libraries with AFL++ instrumentation: libzip, minizip (zlib
+contrib), libarchive, minizip-ng, and zziplib. The differential harness feeds
+one input to all five, records each library's view (names, sizes, content
+hash), and flags a disagreement when at least two libraries accept the input but
+disagree; a strict mode requires every accepting library to report a non-empty
+archive, ignoring the trivial empty-archive gap. A 300\,ms per-run watchdog
+prevents a single slow parser from stalling the campaign. A classifier parses
+the raw bytes and the libraries' views to label each disagreement as a known
+class or flag it UNKNOWN. For the comparison, grey-box is AFL++ with coverage
+and black-box is AFL++ \texttt{-n} (coverage disabled); both use the same
+harness binary, seed corpus, and budget, repeated three times.
+
+\section{Results}
+\subsection{What kinds of disagreements appear}
+Across campaigns of 21--48 million executions, hundreds of disagreements were
+found and \emph{all} mapped to ZipDiff's known classes (A2, A3, A4, B1, C1/C3,
+C2); no new class was observed. An initial classifier flagged some UNKNOWN
+candidates, but on inspection each was a known class the classifier had not yet
+been taught to detect (e.g.\ A2 file-size confusion).
+
+\subsection{Grey-box vs black-box}
+Figure~\ref{fig:cmp} and Table~\ref{tab:cmp} summarise three repeats at an equal
+eight-minute budget. Raw and signature counts are dominated by each tool's
+crash-saving policy---black-box saves every crash, while grey-box only saves
+crashes that reach new coverage---so they are not a fair capability comparison.
+The save-policy-independent metric is how many ambiguity \emph{classes} each arm
+exercises: grey-box wins consistently (6.7 vs 4.7) and reached B1
+(duplicate-name) in all three runs while black-box reached it in none.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_compare.pdf}
+\caption{Black-box saves many more raw crashes (a), but grey-box reaches more
+distinct ambiguity classes (b). Averages over three 8-minute runs.}
+\label{fig:cmp}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+metric & black-box & grey-box \\
+\midrule
+executions in 8\,min & $\sim$0.41M & $\sim$1.6M \\
+raw crashes saved & $\sim$2415 & $\sim$115 \\
+distinct signatures & $\sim$153 & $\sim$86 \\
+\textbf{ambiguity classes reached} & \textbf{4.7} & \textbf{6.7} \\
+\bottomrule
+\end{tabular}
+\caption{Grey-box vs black-box, averaged over three repeats.}
+\label{tab:cmp}
+\end{table}
+
+\subsection{Reading}
+For shallow, structurally-simple bugs like ZIP parser disagreements, blind
+black-box fuzzing is already effective at volume, consistent with ZipDiff's
+black-box success. Coverage guidance's measurable benefit here is broader
+class coverage, not more disagreements.
+
+\section{Limitations}
+Equal \emph{time} favours the faster arm; an equal-\emph{executions} design is
+stronger (in progress). Each arm is deduplicated by its own saved-crash set; a
+single common dedup over all encountered disagreements would be cleaner. We use
+five libraries, one format, and short budgets; at least five repeats and longer
+budgets are needed for statistical weight. We found no new ambiguity class and,
+so far, no memory-safety bug; a per-library AddressSanitizer campaign is
+ongoing.
+
+\section{Future Work}
+Equal-executions comparison with more repeats and longer budgets; more parsers
+and other archive formats (TAR; 3MF, which is ZIP-based); and per-library
+AddressSanitizer fuzzing for memory-safety bugs, with responsible disclosure if
+any are found.
+
+\section{Artifact}
+All code, seeds, the classifier, and raw results are available in the project
+repository, with a progress log recording every run.
+
+\end{document}
